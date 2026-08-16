@@ -5,7 +5,6 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue) 
 ![License](https://img.shields.io/badge/License-MIT-red) 
 ![OWASP](https://img.shields.io/badge/OWASP-Aligned-yellowgreen)
-![Build](https://img.shields.io/badge/CI/CD-GitHub%20Actions-blueviolet)
 
 ## 📜 Abstract
 This project implements a focused web vulnerability scanner targeting four critical OWASP risks:
@@ -16,14 +15,22 @@ This project implements a focused web vulnerability scanner targeting four criti
 
 Developed as part of the Coop requirements, emphasizing secure coding practices and ethical hacking methodologies.
 
+It works by crawling forms on the target page with `requests` + `BeautifulSoup`, submitting a small
+set of known SQLi/XSS payloads and directory-traversal paths, and checking responses for
+error-message fingerprints, reflected payloads, or exposed common config/backup files.
+
+> **Status:** No automated test suite or CI pipeline exists yet for this project — the table
+> that previously appeared here with specific detection rates was aspirational, not measured,
+> and has been removed. A real test suite (unit tests for the detection logic, plus CI) is
+> planned as a follow-up.
+
 ## 🛠️ Technical Specifications
 | Component        | Implementation           |
 |------------------|--------------------------|
-| Language         | Python 3.10              |
+| Language         | Python 3.10+             |
 | Dependencies     | Requests, BeautifulSoup4 |
-| Testing          | pytest                   |
-| Compliance       | OWASP Testing Guide v4.2 |
-| Code Quality     | Bandit, Pylint           |
+| Testing          | Not yet implemented      |
+| Compliance       | OWASP Testing Guide v4.2 (design reference) |
 
 ## 🚀 Installation
 ```bash
@@ -42,27 +49,14 @@ venv\Scripts\activate    # Windows
 pip install -r requirements.txt
 ```
 ## 🔍 Usage
-# Basic scan (ethical use only)
-python scanner.py -u https://target.com or http://target.com
+```bash
+# Basic scan (ethical use only) — single positional target URL
+python scanner.py https://target.com
+```
 
-# Full parameter list
-python scanner.py \
-  -u https://target.com \
-  --timeout 15 \
-  --user-agent "SecurityScan/1.0 (Academic)" \
-  --output report.json
-
-## 📊 Test Coverage
-
-| Vulnerability Type       | Test Cases | Detection Rate | Visual Indicator       |
-|--------------------------|------------|----------------|------------------------|
-| **SQL Injection**        | 27/30      | 90%            | ███████████▌ (90%)      |
-| **XSS**                  | 25/30      | 83.3%          | ██████████▌ (83%)       |
-| **Directory Traversal**  | 22/30      | 73.3%          | ███████▌ (73%)         |
-| **Sensitive Files**      | 28/30      | 93.3%          | ███████████▌ (93%)      |
-| **False Positive Rate**  | 2.8%       | -              | █▌ (2.8%)              |
-
-*Tested against OWASP Juice Shop (v15.1.0) and DVWA (v1.10)*
+Runs all four checks (SQLi, XSS, directory traversal, sensitive-file exposure) against the
+target and prints findings to stdout. There are currently no CLI flags for timeout, user-agent,
+or JSON output — those would be a natural next feature to add via `argparse`.
 
 # ⚠️ Ethical Notice
 This tool is developed strictly for:
